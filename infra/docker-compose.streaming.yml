@@ -1,0 +1,29 @@
+# Reference Docker Compose configuration for running a containerized Omniverse Kit
+# streaming application (USD Explorer / USD Composer / USD Viewer) on an RTX-class GPU host
+# (e.g., NVIDIA L40S, L4, RTX 6000 Ada, or GeForce RTX 30/40/50) with NVIDIA Container Toolkit.
+#
+# Build the image first from upstream/kit-app-template (on Linux):
+#   ./repo.sh package_container --image-tag omniverse-usd-explorer:latest
+
+services:
+  usd-explorer-streaming:
+    image: ${OMNI_STREAMING_IMAGE:-omniverse-usd-explorer:latest}
+    container_name: omniverse-usd-explorer-streaming
+    restart: unless-stopped
+    # Host networking or explicit port publishing is required for WebRTC ICE/RTP media ports.
+    # For single-node RTX cloud VMs, host networking avoids NAT/ICE complications; otherwise,
+    # map TCP 49100 and UDP 47998-48012 explicitly as shown below.
+    ports:
+      - "49100:49100/tcp"         # WebRTC / WebSocket signaling port
+      - "47998-48012:47998-48012/udp"  # WebRTC RTP media ports
+    environment:
+      - ACCEPT_EULA=Y
+      - OMNI_SERVER=${OMNI_SERVER:-}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu, graphics, video, utility, compute]
+    shm_size: "4gb"

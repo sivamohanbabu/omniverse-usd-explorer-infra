@@ -24,7 +24,6 @@ NVIDIA data-center compute accelerators are tailored for dense matrix multiplica
 
 ## 2. Pod Environment and Egress Restrictions
 
-Inside Kubernetes compute pods (gpu-pod):
-- **Packman Bootstrap Blockers:** Running ./repo.sh template new or ./repo.sh build initiates automatic downloads of dependencies such as Python distributions, Omniverse Kit SDK binaries, and extensions. Firewalls, corporate proxies, or restricted egress in compute pods intercept or reject these requests with SSL or connection timeout errors.
-- **MIG (Multi-Instance GPU) Constraints:** When multi-instance GPU partitioning is enabled (e.g., 
-vidia.com/mig-1g.18gb), the NVIDIA GPU driver disables graphics and rendering APIs at the device driver level.
+Inside Kubernetes compute pods (`gpu-pod`):
+- **Packman Bootstrap Blockers:** Running `./repo.sh template new` or `./repo.sh build` initiates automatic downloads of dependencies such as Python distributions, Omniverse Kit SDK binaries, and extensions. Firewalls, corporate proxies, or restricted egress in compute pods intercept or reject these requests with SSL or connection timeout errors.
+- **MIG (Multi-Instance GPU) Constraints:** When multi-instance GPU partitioning is enabled (e.g., `nvidia.com/mig-1g.18gb`), the NVIDIA GPU driver disables graphics and rendering APIs at the device driver level.

@@ -1,0 +1,196 @@
+# Reference Kubernetes Deployment & Services for Omniverse USD Explorer Headless WebRTC Streaming.
+#
+# CRITICAL HARDWARE REQUIREMENT:
+#   Schedule ONLY on nodes with NVIDIA RTX-class GPUs (e.g., L40S, L4, RTX 6000 Ada).
+#   DO NOT schedule onto A100, H100, H200, or MIG-partitioned compute nodes — those GPUs lack
+#   hardware RT Cores, Vulkan graphics pipelines, and NVENC encoders required by Omniverse RTX.
+#
+# Build and push the container image from upstream/kit-app-template (Linux):
+#   ./repo.sh package_container --image-tag <registry>/omniverse-usd-explorer:latest
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omniverse-usd-explorer-streaming
+  labels:
+    app: omniverse-usd-explorer
+    tier: rtx-visualization
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: omniverse-usd-explorer
+  template:
+    metadata:
+      labels:
+        app: omniverse-usd-explorer
+        tier: rtx-visualization
+    spec:
+      # Adjust nodeSelector / affinity to match your cluster's RTX/L40S GPU node labels.
+      nodeSelector:
+        nvidia.com/gpu.family: ada-lovelace
+        # Example alternative (GKE / AKS / EKS):
+        # cloud.google.com/gke-accelerator: nvidia-l40s
+      containers:
+        - name: usd-explorer
+          image: <registry>/omniverse-usd-explorer:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: ACCEPT_EULA
+              value: "Y"
+          ports:
+            - name: signaling
+              containerPort: 49100
+              protocol: TCP
+            - name: webrtc-47998
+              containerPort: 47998
+              protocol: UDP
+            - name: webrtc-47999
+              containerPort: 47999
+              protocol: UDP
+            - name: webrtc-48000
+              containerPort: 48000
+              protocol: UDP
+            - name: webrtc-48001
+              containerPort: 48001
+              protocol: UDP
+            - name: webrtc-48002
+              containerPort: 48002
+              protocol: UDP
+            - name: webrtc-48003
+              containerPort: 48003
+              protocol: UDP
+            - name: webrtc-48004
+              containerPort: 48004
+              protocol: UDP
+            - name: webrtc-48005
+              containerPort: 48005
+              protocol: UDP
+            - name: webrtc-48006
+              containerPort: 48006
+              protocol: UDP
+            - name: webrtc-48007
+              containerPort: 48007
+              protocol: UDP
+            - name: webrtc-48008
+              containerPort: 48008
+              protocol: UDP
+            - name: webrtc-48009
+              containerPort: 48009
+              protocol: UDP
+            - name: webrtc-48010
+              containerPort: 48010
+              protocol: UDP
+            - name: webrtc-48011
+              containerPort: 48011
+              protocol: UDP
+            - name: webrtc-48012
+              containerPort: 48012
+              protocol: UDP
+          resources:
+            requests:
+              cpu: "8"
+              memory: "32Gi"
+              nvidia.com/gpu: "1"
+            limits:
+              cpu: "16"
+              memory: "64Gi"
+              nvidia.com/gpu: "1"
+          volumeMounts:
+            - name: dshm
+              mountPath: /dev/shm
+      volumes:
+        - name: dshm
+          emptyDir:
+            medium: Memory
+            sizeLimit: 4Gi
+---
+# Separate TCP signaling and UDP media Services are used because many cloud load balancers
+# do not support mixed TCP/UDP protocols on a single LoadBalancer Service.
+apiVersion: v1
+kind: Service
+metadata:
+  name: omniverse-usd-explorer-signaling
+  labels:
+    app: omniverse-usd-explorer
+spec:
+  type: LoadBalancer
+  selector:
+    app: omniverse-usd-explorer
+  ports:
+    - name: signaling
+      port: 49100
+      targetPort: 49100
+      protocol: TCP
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: omniverse-usd-explorer-media
+  labels:
+    app: omniverse-usd-explorer
+spec:
+  type: LoadBalancer
+  selector:
+    app: omniverse-usd-explorer
+  ports:
+    - name: webrtc-47998
+      port: 47998
+      targetPort: 47998
+      protocol: UDP
+    - name: webrtc-47999
+      port: 47999
+      targetPort: 47999
+      protocol: UDP
+    - name: webrtc-48000
+      port: 48000
+      targetPort: 48000
+      protocol: UDP
+    - name: webrtc-48001
+      port: 48001
+      targetPort: 48001
+      protocol: UDP
+    - name: webrtc-48002
+      port: 48002
+      targetPort: 48002
+      protocol: UDP
+    - name: webrtc-48003
+      port: 48003
+      targetPort: 48003
+      protocol: UDP
+    - name: webrtc-48004
+      port: 48004
+      targetPort: 48004
+      protocol: UDP
+    - name: webrtc-48005
+      port: 48005
+      targetPort: 48005
+      protocol: UDP
+    - name: webrtc-48006
+      port: 48006
+      targetPort: 48006
+      protocol: UDP
+    - name: webrtc-48007
+      port: 48007
+      targetPort: 48007
+      protocol: UDP
+    - name: webrtc-48008
+      port: 48008
+      targetPort: 48008
+      protocol: UDP
+    - name: webrtc-48009
+      port: 48009
+      targetPort: 48009
+      protocol: UDP
+    - name: webrtc-48010
+      port: 48010
+      targetPort: 48010
+      protocol: UDP
+    - name: webrtc-48011
+      port: 48011
+      targetPort: 48011
+      protocol: UDP
+    - name: webrtc-48012
+      port: 48012
+      targetPort: 48012
+      protocol: UDP

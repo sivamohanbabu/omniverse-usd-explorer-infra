@@ -1,0 +1,14 @@
+# Local fetched upstream Omniverse repositories (proprietary NVIDIA templates & samples)
+upstream/
+
+# Omniverse / Packman / build caches
+.cache/
+_build/
+_repo/
+*.log
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
